@@ -1,0 +1,15 @@
+# ntfy server config for the NAS (ADR-0007). Copy to /volume1/docker/ntfy/etc/server.yml.
+base-url: 'https://ntfy.moreiralabs.org'
+listen-http: ':8080'
+behind-proxy: true
+
+# Nobody reads or writes without an account or token.
+auth-file: '/var/lib/ntfy/user.db'
+auth-default-access: 'deny-all'
+
+cache-file: '/var/lib/ntfy/cache.db'
+cache-duration: '72h'
+attachment-cache-dir: ''
+
+# Both host phones are Android, so no iOS relay. If an iPhone joins, add:
+# upstream-base-url: "https://ntfy.sh"

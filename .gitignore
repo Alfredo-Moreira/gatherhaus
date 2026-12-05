@@ -1,0 +1,59 @@
+# --- Dependencies -------------------------------------------------------------
+/node_modules
+
+# --- Next.js ------------------------------------------------------------------
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# --- Environment (secrets) ----------------------------------------------------
+.env*
+!.env.example
+
+# --- Tests --------------------------------------------------------------------
+/coverage
+/playwright-report
+/test-results
+
+# --- Local data (dev uploads) -------------------------------------------------
+/.data/
+
+# --- OS / logs ----------------------------------------------------------------
+.DS_Store
+*.pem
+*.log
+
+# --- Python (skills' check scripts) -------------------------------------------
+__pycache__/
+
+# --- Claude Code: third-party skills ------------------------------------------
+# Installed with `npx skills` and tracked in skills-lock.json. Not committed:
+# restore them with `npx skills install`. Vendored skills (GSAP, three.js, motion,
+# animate, choreograph, review-animations; they carry their LICENSE files) and our
+# own skills are committed. Keep this list in sync with skills-lock.json.
+/.claude/skills/accessibility/
+/.claude/skills/animation-performance/
+/.claude/skills/better-auth-best-practices/
+/.claude/skills/brand-ideation/
+/.claude/skills/brand-identity/
+/.claude/skills/design-taste-frontend/
+/.claude/skills/emil-design-eng/
+/.claude/skills/find-skills/
+/.claude/skills/frontend-design/
+/.claude/skills/grilling/
+/.claude/skills/microinteractions/
+/.claude/skills/motion-design/
+/.claude/skills/next-bundle-optimizer/
+/.claude/skills/next-cache-components-optimizer/
+/.claude/skills/next-dev-loop/
+/.claude/skills/next-partial-prefetching-optimizer/
+/.claude/skills/playwright-best-practices/
+/.claude/skills/postgres-drizzle/
+/.claude/skills/security-review/
+/.claude/skills/tailwind-design-system/
+/.claude/skills/tdd/
+/.claude/skills/threejs-shaders/
+/.claude/skills/vercel-react-best-practices/
+/.claude/skills/vercel-react-view-transitions/
+/.claude/skills/web-design-guidelines/

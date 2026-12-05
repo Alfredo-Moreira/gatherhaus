@@ -1,0 +1,38 @@
+## TO BE USED IN THE HOMELAB (NAS) ENVIRONMENT ONLY
+## Shared ntfy push server (ADR-0007). Its own UGOS project, "ntfy", so other home-lab apps can
+## publish too. Paste this file into the UGOS Docker UI after copying server.yml to
+## /volume1/docker/ntfy/etc/server.yml. Users and tokens: docs/operations/deployment.md#ntfy
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.3
+    platform: linux/arm64
+    container_name: ntfy
+    restart: unless-stopped
+    command: serve
+    user: '1000:1000'
+    # Port 8080, not 80: the container runs non-root with every capability dropped.
+    # No published ports: Zoraxy reaches http://ntfy:8080 on internal_public_apps, and so does
+    # gatherhaus-app when it publishes RSVP notifications.
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    volumes:
+      - /volume1/docker/ntfy/etc:/etc/ntfy:ro
+      - /volume1/docker/ntfy/lib:/var/lib/ntfy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    pids_limit: 64
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/v1/health | grep -q true || exit 1']
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    networks:
+      - internal_public_apps
+
+networks:
+  internal_public_apps:
+    external: true

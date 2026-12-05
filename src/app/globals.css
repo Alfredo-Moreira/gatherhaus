@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+/*
+ * Host-app tokens. Placeholder until the brand pass (docs/design/host-app.md#brand-placeholder):
+ * warm neutrals (linen, clay, charcoal) and one confident accent. Themes never use these;
+ * each theme defines its own palette.
+ */
+:root {
+  --linen: #f6f1ea;
+  --paper: #fffdf9;
+  --clay: #c2643c;
+  --clay-strong: #a44f2b;
+  --charcoal: #24201c;
+  --stone: #6f665d;
+  --line: #e4dbcf;
+  --danger: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --linen: #191613;
+    --paper: #221e1a;
+    --clay: #e08a5f;
+    --clay-strong: #f0a47c;
+    --charcoal: #f3ece3;
+    --stone: #b3a89c;
+    --line: #3a332c;
+    --danger: #f2b8b5;
+  }
+}
+
+@theme inline {
+  --color-linen: var(--linen);
+  --color-paper: var(--paper);
+  --color-clay: var(--clay);
+  --color-clay-strong: var(--clay-strong);
+  --color-charcoal: var(--charcoal);
+  --color-stone: var(--stone);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-sans-face);
+  --font-display: var(--font-display-face);
+}
+
+html {
+  background: var(--linen);
+  color: var(--charcoal);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+}

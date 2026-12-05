@@ -1,0 +1,76 @@
+## TO BE USED IN THE HOMELAB (NAS) ENVIRONMENT ONLY
+## Pulls the pre-built image and uses the Postgres already running on nas-bridge.
+##
+## Deploy: run deploy/homelab/build-and-push.sh on a machine on the home network, then paste
+## this file into the UGOS Docker UI (project "gatherhaus"). App settings are baked into the image
+## from deploy/homelab/.env (as /app/.env). Rebuild and push to change them.
+##
+## The backup sidecar reads its database password from the UGOS project environment variable
+## GATHERHAUS_DB_PASSWORD (never committed). docs/operations/deployment.md#backups
+services:
+  gatherhaus-app:
+    image: registry.invalid:5000/gatherhaus:0.1.0
+    platform: linux/arm64
+    container_name: gatherhaus-app
+    restart: unless-stopped
+    # No published ports: Zoraxy reaches http://gatherhaus-app:3100 on internal_public_apps.
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+      - /app/.next/cache:size=128m,mode=1777
+    # Event cover photos: the only writable path. Owned by 1000:1000 (the node user), mode 700.
+    volumes:
+      - /volume1/docker/gatherhaus/uploads:/data/uploads
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    pids_limit: 128
+    networks:
+      - internal_public_apps
+      - nas-bridge
+
+  gatherhaus-backup-db:
+    image: prodrigestivill/postgres-backup-local:16
+    platform: linux/arm64
+    container_name: gatherhaus-backup-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: gatherhaus
+      POSTGRES_USER: gatherhaus
+      POSTGRES_PASSWORD: ${GATHERHAUS_DB_PASSWORD}
+      SCHEDULE: '@daily'
+      BACKUP_KEEP_DAYS: '14'
+      BACKUP_KEEP_WEEKS: '0'
+      BACKUP_KEEP_MONTHS: '0'
+      HEALTHCHECK_PORT: '8080'
+    volumes:
+      - /volume1/backups/gatherhaus/db:/backups
+    mem_limit: 128m
+    networks:
+      - nas-bridge
+
+  gatherhaus-backup-uploads:
+    image: alpine:3.22
+    platform: linux/arm64
+    container_name: gatherhaus-backup-uploads
+    restart: unless-stopped
+    # Nightly at 03:30: archive the uploads, keep 14 days.
+    command:
+      - sh
+      - -c
+      - |
+        echo '30 3 * * * tar czf /backups/uploads-$$(date +\%F).tar.gz -C /data uploads && find /backups -name "uploads-*.tar.gz" -mtime +14 -delete' | crontab - && crond -f -l 8
+    volumes:
+      - /volume1/docker/gatherhaus/uploads:/data/uploads:ro
+      - /volume1/backups/gatherhaus/uploads:/backups
+    mem_limit: 64m
+    network_mode: none
+
+networks:
+  internal_public_apps:
+    external: true
+  nas-bridge:
+    external: true
