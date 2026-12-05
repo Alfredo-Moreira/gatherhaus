@@ -1,53 +1,99 @@
 @import 'tailwindcss';
 
 /*
- * Host-app tokens. Placeholder until the brand pass (docs/design/host-app.md#brand-placeholder):
- * warm neutrals (linen, clay, charcoal) and one confident accent. Themes never use these;
- * each theme defines its own palette.
+ * Host app brand: the house at dusk (docs/design/brand.md). Each event is a window lit in its
+ * theme's color; the app itself stays quiet around it. Themes never use these tokens.
  */
 :root {
-  --linen: #f6f1ea;
-  --paper: #fffdf9;
-  --clay: #c2643c;
-  --clay-strong: #a44f2b;
-  --charcoal: #24201c;
-  --stone: #6f665d;
-  --line: #e4dbcf;
-  --danger: #b3261e;
-}
+  color-scheme: dark;
+  --night: #14132a;
+  --dusk: #1d1b38;
+  --twilight: #28264a;
+  --plaster: #f2ede6;
+  --mist: #a9a5c6;
+  --lamp: #ffc56e;
+  --line: rgb(242 237 230 / 0.1);
+  --coming: #8fe3b0;
+  --maybe: #ffc56e;
+  --declined: #f29a9a;
+  --waiting: rgb(169 165 198 / 0.32);
+  --danger: #ff9b8f;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --linen: #191613;
-    --paper: #221e1a;
-    --clay: #e08a5f;
-    --clay-strong: #f0a47c;
-    --charcoal: #f3ece3;
-    --stone: #b3a89c;
-    --line: #3a332c;
-    --danger: #f2b8b5;
-  }
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
-  --color-linen: var(--linen);
-  --color-paper: var(--paper);
-  --color-clay: var(--clay);
-  --color-clay-strong: var(--clay-strong);
-  --color-charcoal: var(--charcoal);
-  --color-stone: var(--stone);
+  --color-night: var(--night);
+  --color-dusk: var(--dusk);
+  --color-twilight: var(--twilight);
+  --color-plaster: var(--plaster);
+  --color-mist: var(--mist);
+  --color-lamp: var(--lamp);
   --color-line: var(--line);
+  --color-coming: var(--coming);
+  --color-maybe: var(--maybe);
+  --color-declined: var(--declined);
+  --color-waiting: var(--waiting);
   --color-danger: var(--danger);
-  --font-sans: var(--font-sans-face);
-  --font-display: var(--font-display-face);
+  --font-sans: var(--font-jost);
+  --ease-out: var(--ease-out);
 }
 
 html {
-  background: var(--linen);
-  color: var(--charcoal);
+  background: var(--night);
+  color: var(--plaster);
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   font-family: var(--font-sans);
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--dusk) 0%, var(--night) 70%) fixed,
+    var(--night);
+  font-feature-settings: 'ss01';
+}
+
+:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Pressable things answer the press. */
+.pressable {
+  transition: transform 160ms var(--ease-out);
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* The one orchestrated moment: the next gathering's window lights up, then its RSVPs fill in. */
+@keyframes light-up {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.animate-light-up {
+  animation: light-up 900ms var(--ease-out) 120ms both;
+}
+.animate-fill-in {
+  transform-origin: left center;
+  animation: fill-in 700ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-light-up,
+  .animate-fill-in {
+    animation: none;
+  }
+  .pressable:active {
+    transform: none;
+  }
 }

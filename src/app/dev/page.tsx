@@ -13,8 +13,8 @@ export default function DevPage() {
   return (
     <main className="mx-auto w-full max-w-3xl space-y-10 px-5 py-10">
       <div className="space-y-2">
-        <p className="font-display text-4xl tracking-tight">Dev tools</p>
-        <p className="text-stone">
+        <p className="text-4xl tracking-tight">Dev tools</p>
+        <p className="text-mist">
           Local only. Mock data from <code>make seed</code>; <code>make reset</code> starts over.
         </p>
       </div>
@@ -41,14 +41,14 @@ async function DevContent() {
             <a
               key={email}
               href={`/dev/sign-in?as=${encodeURIComponent(email)}`}
-              className="rounded-full border border-charcoal px-4 py-2 text-sm font-medium"
+              className="rounded-full ring-1 ring-white/25 px-4 py-2 text-sm font-medium"
             >
               {email}
             </a>
           ))}
           <Link
             href="/host"
-            className="rounded-full bg-charcoal px-4 py-2 text-sm font-medium text-linen"
+            className="rounded-full bg-lamp px-4 py-2 text-sm font-medium text-night"
           >
             Host dashboard
           </Link>
@@ -58,20 +58,23 @@ async function DevContent() {
       <section className="space-y-4">
         <div>
           <h2 className="font-medium">Guest invites</h2>
-          <p className="text-sm text-stone">
+          <p className="text-sm text-mist">
             Each link opens the invite as that guest. The state is the theme fixture it exercises.
             Guest pages arrive in M2.
           </p>
         </div>
         {[...byEvent].map(([title, links]) => (
-          <div key={title} className="overflow-hidden rounded-3xl border border-line bg-paper">
-            <div className="flex flex-col gap-0.5 border-b border-line px-5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <div
+            key={title}
+            className="overflow-hidden rounded-3xl ring-1 ring-white/10 bg-twilight/50"
+          >
+            <div className="flex flex-col gap-0.5 border-b border-white/8 px-5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
               <p className="font-medium">{title}</p>
-              <p className="text-sm text-stone">
+              <p className="text-sm text-mist">
                 {links[0]!.themeSlug} · {links[0]!.eventStatus}
               </p>
             </div>
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-white/8">
               {links.map((link) => (
                 <li
                   key={link.path}
@@ -79,7 +82,7 @@ async function DevContent() {
                 >
                   <span className="flex items-center justify-between gap-3 sm:justify-start">
                     {link.guest}
-                    <span className="shrink-0 rounded-full bg-linen px-2.5 py-0.5 text-xs whitespace-nowrap text-stone">
+                    <span className="shrink-0 rounded-full bg-white/6 px-2.5 py-0.5 text-xs whitespace-nowrap text-mist">
                       {link.state}
                     </span>
                   </span>

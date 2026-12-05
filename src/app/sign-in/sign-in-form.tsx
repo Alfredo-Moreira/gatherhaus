@@ -4,13 +4,15 @@ import { useState, useTransition } from 'react';
 import { authClient } from '@/host-ui/auth-client';
 
 const ERRORS: Record<string, string> = {
-  forbidden: 'That account isn’t a gatherhaus host. Use the Google account on the host list.',
+  forbidden: 'That Google account isn’t on the host list. Sign in with the account you host with.',
 };
 
 export function SignInForm(props: { google: boolean; devHosts: string[]; error?: string }) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState(
-    props.error ? (ERRORS[props.error.toLowerCase()] ?? 'Sign-in didn’t work. Try again.') : null,
+    props.error
+      ? (ERRORS[props.error.toLowerCase()] ?? 'Sign-in didn’t go through. Try again.')
+      : null,
   );
 
   const signInWithGoogle = () =>
@@ -28,7 +30,7 @@ export function SignInForm(props: { google: boolean; devHosts: string[]; error?:
       {message && (
         <p
           role="alert"
-          className="rounded-2xl border border-danger/30 bg-paper px-4 py-3 text-sm text-danger"
+          className="rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger ring-1 ring-danger/30"
         >
           {message}
         </p>
@@ -38,24 +40,24 @@ export function SignInForm(props: { google: boolean; devHosts: string[]; error?:
           type="button"
           onClick={signInWithGoogle}
           disabled={pending}
-          className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-full bg-charcoal px-6 font-medium text-linen transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-60"
+          className="pressable flex h-14 w-full items-center justify-center rounded-full bg-lamp px-6 text-lg font-medium text-night disabled:opacity-60"
         >
           Continue with Google
         </button>
       )}
       {props.devHosts.length > 0 && (
-        <div className="space-y-3 rounded-3xl border border-dashed border-line p-4">
-          <p className="text-sm font-medium">
-            Dev sign-in <span className="font-normal text-stone">(local only)</span>
-          </p>
-          {props.devHosts.map((email) => (
+        <div className="space-y-3 rounded-3xl p-4 ring-1 ring-white/12 ring-inset">
+          <p className="text-sm text-mist">Local development: sign in without Google</p>
+          {props.devHosts.map((email, index) => (
             // A plain link: /dev/sign-in sets the session cookie and redirects.
             <a
               key={email}
               href={`/dev/sign-in?as=${encodeURIComponent(email)}`}
-              className="flex h-12 w-full items-center justify-center rounded-full border border-charcoal font-medium transition-transform duration-150 ease-out active:scale-[0.97]"
+              className={`pressable flex h-12 w-full items-center justify-center rounded-full px-4 font-medium ${
+                index === 0 && !props.google ? 'bg-lamp text-night' : 'ring-1 ring-white/20'
+              }`}
             >
-              Continue as {email}
+              {email}
             </a>
           ))}
         </div>

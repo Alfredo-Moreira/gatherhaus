@@ -1,6 +1,6 @@
 # Host app design
 
-**Status:** Draft (2026-12-04). The brand identity is a placeholder until a brand skill run (see [roadmap](../roadmap.md)).
+**Status:** In progress (2026-12-05). Brand: [brand.md](brand.md).
 
 The host app is where the primary host spends her time: creating events, sending invites, watching replies come in. Guests see the flashy theme. She sees a **polished, calm, quick tool** that's a pleasure to use with one hand, with motion that informs and an occasional small celebration.
 
@@ -17,11 +17,21 @@ The host app is where the primary host spends her time: creating events, sending
 4. **Celebrate small wins, tastefully:** the first RSVP, everyone replied, the event is today.
 5. **No dead ends.** Every empty state explains the next step, e.g. "No guests yet. Add from your address book."
 
-## Brand (placeholder)
+## Brand
 
-- **Name:** gatherhaus (lowercase wordmark)
-- **Direction:** warm and home-like, but modern. Warm neutrals (linen, clay, charcoal) and one confident accent. A rounded geometric sans with a characterful display face for headings.
-- **Still to make:** logo/wordmark, app icon (PWA maskable), color tokens (light and dark), type scale. These come from the `brand-identity` / `brand-ideation` skills, are written to `docs/design/brand.md`, and are used as Tailwind v4 theme tokens in `src/host-ui/`.
+**The house at dusk.** Every event is a window lit in its theme's color, and the next gathering is the big lit window on the home screen. Palette, type (Jost), mark and motion rules are in [brand.md](brand.md).
+
+## Built so far
+
+- **Events home (`/host`):**
+  - the next published gathering as the hero window, with headcount, countdown, RSVP bar, and a line saying who hasn't replied
+  - "Coming up" (drafts and cancelled included, shown by their window light)
+  - "Past gatherings"
+- **Event page (`/host/events/[id]`), read-only for now:**
+  - details, headcount and RSVP bar
+  - food notes from every guest who's coming or might come
+  - guests grouped as coming, maybe, can't make it, and waiting. Waiting guests show whether the invite was sent and opened.
+- Editing, sharing and the nudge queue come in M1.
 
 ## Navigation
 

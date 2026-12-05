@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter } from 'next/font/google';
+import { Jost } from 'next/font/google';
 import './globals.css';
 
-const sans = Inter({ variable: '--font-sans-face', subsets: ['latin'] });
-const display = Fraunces({ variable: '--font-display-face', subsets: ['latin'] });
+// One family: a Futura-lineage geometric, a nod to the "haus". docs/design/brand.md
+const jost = Jost({ variable: '--font-jost', subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: { default: 'gatherhaus', template: '%s · gatherhaus' },
@@ -12,15 +12,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f1ea' },
-    { media: '(prefers-color-scheme: dark)', color: '#191613' },
-  ],
+  themeColor: '#14132a',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en" className={`${jost.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

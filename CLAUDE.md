@@ -39,7 +39,8 @@ Local dev is signed in automatically. `/host` → `/dev/sign-in` (login bypass, 
 - `src/invite-kit/`: the headless primitives and shared `fx/` effects that themes build on (M2)
 - `src/themes/<slug>/`: one folder per theme. `_template/` is the scaffold, `registry.ts` is the index (M2)
 - `src/server/`: server-only code: `env.ts` (zod-validated settings), `boot.ts`, `db/`, `auth/`, later `invites/` and `notify/`
-- `src/host-ui/`: host app client helpers and components
+- `src/host-ui/`: host app components (lit windows, RSVP bar, rows, date formatting in the event's timezone)
+- `src/server/events/`: host-only event queries (`requireHost()` inside each)
 - `drizzle/`: generated migrations, which ship in the image
 - `deploy/homelab/`: NAS compose file, build-and-push and create-db-user scripts, `.env.example`, `ntfy/`
 - `docs/`: product, architecture (ADRs), themes, design, operations
@@ -61,7 +62,7 @@ Local dev is signed in automatically. `/host` → `/dev/sign-in` (login bypass, 
 - Generated assets (OpenArt, Runway, Suno) must be recorded in `assets/provenance.json` and the theme `README.md`.
 
 ### UI work: load the skills first
-- **Host app UI:** `frontend-design`, `emil-design-eng`, `microinteractions`, `vercel-react-view-transitions`, `tailwind-design-system`, `accessibility`. Review with `web-design-guidelines`.
+- **Host app UI:** follow [docs/design/brand.md](docs/design/brand.md) (house at dusk, lit windows, Jost, dark only). Skills: `frontend-design`, `emil-design-eng`, `microinteractions`, `vercel-react-view-transitions`, `tailwind-design-system`, `accessibility`. Review with `web-design-guidelines`.
 - **Theme or motion work:** `motion-design` and `animate` (decide), `choreograph` (sequence), `motion` / `gsap-*` / `threejs-*` (implement), `animation-performance` and `review-animations` (verify).
 - **Brand:** `brand-ideation` → `brand-identity`.
 - Several skills suggest installing outside tools (`agent-browser` globally, LottieFiles Creator MCP, Next codemods). **Ask before installing anything globally or adding an MCP.** Browser checks use Playwright or Claude in Chrome.
