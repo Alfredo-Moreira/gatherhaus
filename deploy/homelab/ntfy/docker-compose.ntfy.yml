@@ -4,7 +4,7 @@
 ## /volume1/docker/ntfy/etc/server.yml. Users and tokens: docs/operations/deployment.md#ntfy
 services:
   ntfy:
-    image: binwiederhier/ntfy:v2.38.3
+    image: binwiederhier/ntfy:v2.39.0
     platform: linux/arm64
     container_name: ntfy
     restart: unless-stopped
