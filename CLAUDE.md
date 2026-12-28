@@ -26,21 +26,23 @@ Themed, animated event invitations and RSVPs for events at our house. Two hosts 
 | `make build` | Production build. **Must pass without a `.env`**, because the image build has none |
 | `make db-generate name=<change>` | New migration from `src/server/db/schema.ts`. Review the SQL. Migrations are forward-only |
 | `make screenshots` | Phone-size screenshots from the Playwright container → `test-results/screenshots/`. Read them to check UI work |
+| `make theme-shots theme=<slug> [states=a,b] [motion=1]` | A theme's preview states → `test-results/themes/<slug>/`, with a `states-sheet.png` (and an `intro-sheet.png` of intro frames with `motion=1`) |
 | `make image-check` | Production image boot check (read-only, non-root, refuses to boot without settings, `/dev` 404) |
 
-Local dev is signed in automatically. `/host` → `/dev/sign-in` (login bypass, `DEV_LOGIN`) → back. `/dev` lists the seeded invites by theme state. The bypass is refused on any non-localhost origin. From containers, the app is `http://gatherhaus-dev:3000`, never `http://app:3000`, because `.app` is HSTS-preloaded and Chromium forces https.
+Local dev is signed in automatically. `/host` → `/dev/sign-in` (login bypass, `DEV_LOGIN`) → back. `/dev` lists theme previews (`/themes/<slug>/preview`, with a bar to switch state and knobs) and the seeded invites by theme state. RSVPs on seeded invites are saved; `make reset` undoes them. The bypass is refused on any non-localhost origin. From containers, the app is `http://gatherhaus-dev:3000`, never `http://app:3000`, because `.app` is HSTS-preloaded and Chromium forces https.
 
 ## Where things live
 
-- `src/app/(guest)`: invite routes (`/i/[token]`, `/o/[openToken]`), from M2
+- `src/app/(guest)`: invite routes (`/i/[token]`, `/i/[token]/calendar.ics`, `/o/[openToken]`). `src/app/themes/[slug]/preview`: theme previews against fixtures
 - `src/app/(host)/host`: host dashboard (`/host/**`). `src/app/sign-in`: sign-in
 - `src/app/dev`: local-only tools (`/dev`, `/dev/sign-in` login bypass). The proxy returns 404 for them unless `DEV_LOGIN`
 - `src/server/dev/`: mock data (`seed-data.ts`, deterministic) and seeding. **When the schema or a feature changes, extend the seed** so every state stays testable
-- `src/invite-kit/`: the headless primitives and shared `fx/` effects that themes build on (M2)
-- `src/themes/<slug>/`: one folder per theme. `_template/` is the scaffold, `registry.ts` is the index (M2)
+- `src/invite-kit/`: the headless primitives and shared `fx/` effects that themes build on
+- `src/themes/<slug>/`: one folder per theme. `_template/` is the scaffold, `_fixtures/` the sample views, `registry.ts` the manifests (server-safe), `experiences.tsx` the lazy theme chunks, `invite-page.tsx` what every invite route renders
 - `src/server/`: server-only code: `env.ts` (zod-validated settings), `boot.ts`, `db/`, `auth/`, later `invites/` and `notify/`
 - `src/host-ui/`: host app components (lit windows, RSVP bar, rows, date formatting in the event's timezone)
 - `src/server/events/`: host-only event queries (`requireHost()` inside each)
+- `src/server/invites/`: `buildInviteView()` (the only source of theme data), loaders, RSVP save and open-link join, guest Server Actions (rate-limited), Turnstile, calendar files
 - `drizzle/`: generated migrations, which ship in the image
 - `deploy/homelab/`: NAS compose file, build-and-push and create-db-user scripts, `.env.example`, `ntfy/`
 - `docs/`: product, architecture (ADRs), themes, design, operations
@@ -54,8 +56,10 @@ Local dev is signed in automatically. `/host` → `/dev/sign-in` (login bypass, 
 - Load the `next-cache-components-optimizer` skill when a route blocks or shows validation errors.
 
 ### Themes
-- **New themes are made with the `/new-theme` skill**, which follows [docs/themes/new-theme-skill.md](docs/themes/new-theme-skill.md). Don't hand-roll a theme outside that workflow.
-- Each theme must satisfy the contract in [docs/themes/theme-system.md](docs/themes/theme-system.md) and pass `pnpm test:themes --theme <slug>`.
+- **New themes are made with the `/new-theme` skill**, which follows [docs/themes/new-theme-skill.md](docs/themes/new-theme-skill.md). Don't hand-roll a theme outside that workflow. (The four starter drafts were built by hand to that blueprint before the skill existed, code-only.)
+- Each theme must satisfy the contract in [docs/themes/theme-system.md](docs/themes/theme-system.md). Until the contract suite lands, check every state with `make theme-shots` and keep `registry.test.ts` green.
+- Celebrations run from `useRsvpSaved()`, not from effects watching state. Intros come from `useIntro(knobs.intro)`. Theme fonts use `preload: false` (every theme's fonts are reachable from the invite route).
+- Manifests import from `@/invite-kit/theme`, never the `@/invite-kit` barrel: server code reads manifests, and the barrel pulls in client hooks.
 - Themes only see the `InviteView` DTO through `useInvite()`. They never query the DB or call server code directly. RSVP writes go through `useRsvp()`.
 - Before writing a new effect, check `src/invite-kit/fx/`. Effects that two themes need move there.
 - A theme used by an upcoming published event may only change in backward-compatible ways. Otherwise fork it as `<slug>-v2`.

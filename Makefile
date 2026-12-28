@@ -4,7 +4,7 @@ COMPOSE := docker compose
 run = $(COMPOSE) run --rm --no-deps app sh -c 'pnpm install --frozen-lockfile --reporter=silent && $(1)'
 
 .DEFAULT_GOAL := help
-.PHONY: help up down restart logs ps shell seed reset deps test lint typecheck format format-check \
+.PHONY: help up down restart logs ps shell seed reset deps test lint typecheck format format-check theme-shots \
 	check build db-generate screenshots image image-check clean
 
 help: ## List the targets
@@ -74,6 +74,10 @@ db-generate: ## New migration from the schema: make db-generate name=add_thing
 
 screenshots: ## Phone-size screenshots of key pages into test-results/screenshots (needs make up)
 	$(COMPOSE) run --rm playwright node scripts/screenshots.mjs
+
+theme-shots: ## Theme preview states into test-results/themes/<slug>: make theme-shots theme=<slug> [states=a,b] [motion=1]
+	@test -n "$(theme)" || (echo "usage: make theme-shots theme=<slug> [states=fresh,over] [motion=1]" && exit 1)
+	$(COMPOSE) run --rm playwright node scripts/theme-shots.mjs $(theme) $(states) $(if $(motion),--motion)
 
 # --- Image ------------------------------------------------------------------------------------
 

@@ -5,6 +5,8 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { devInviteLinks, devOpenLinks } from '@/server/dev/seed';
 import { env } from '@/server/env';
+import { FIXTURE_LABELS, FIXTURES } from '@/themes/_fixtures';
+import { themes } from '@/themes/registry';
 
 export const metadata: Metadata = { title: 'Dev tools' };
 
@@ -57,10 +59,47 @@ async function DevContent() {
 
       <section className="space-y-4">
         <div>
+          <h2 className="font-medium">Theme previews</h2>
+          <p className="text-sm text-mist">
+            Every theme against sample content, no database. The bar at the bottom switches state
+            and knob options; nothing is saved.
+          </p>
+        </div>
+        <ul className="divide-y divide-white/8 overflow-hidden rounded-3xl bg-twilight/50 ring-1 ring-white/10">
+          {Object.values(themes).map((theme) => (
+            <li key={theme.slug} className="space-y-2 px-5 py-4">
+              <div className="flex items-baseline justify-between gap-4">
+                <a
+                  href={`/themes/${theme.slug}/preview`}
+                  className="font-medium underline underline-offset-4"
+                >
+                  {theme.name}
+                </a>
+                <span className="text-sm text-mist">{theme.status}</span>
+              </div>
+              <p className="text-sm text-mist">{theme.description}</p>
+              <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                {FIXTURES.map((state) => (
+                  <a
+                    key={state}
+                    href={`/themes/${theme.slug}/preview?state=${state}`}
+                    className="text-mist underline underline-offset-2 hover:text-plaster"
+                  >
+                    {FIXTURE_LABELS[state]}
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="space-y-4">
+        <div>
           <h2 className="font-medium">Guest invites</h2>
           <p className="text-sm text-mist">
-            Each link opens the invite as that guest. The state is the theme fixture it exercises.
-            Guest pages arrive in M2.
+            Each link opens the invite as that guest, against the mock database: answers are saved (
+            <code>make reset</code> undoes them). The state is the theme fixture it exercises.
           </p>
         </div>
         {[...byEvent].map(([title, links]) => (

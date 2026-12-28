@@ -48,7 +48,7 @@ src/
       i/[token]/            page.tsx, opengraph-image.tsx, calendar.ics/route.ts
       o/[openToken]/        page.tsx, opengraph-image.tsx
     (host)/host/            dashboard, events/, contacts/, themes/ (gallery)
-    themes/[slug]/preview/  host-only preview with fixtures (?state=…)
+    themes/[slug]/preview/  host-only preview with fixtures (?state=…&knobs=…)
     healthz/route.ts        process up
     api/health/route.ts     DB reachable and migrations applied
     media/[id]/route.ts     serves processed uploads, long cache
@@ -58,11 +58,13 @@ src/
     _template/              scaffold copied by /new-theme
     _fixtures/              sample InviteViews for every required state
     <slug>/                 one folder per theme
-    registry.ts             slug → manifest + lazy Experience
+    registry.ts             slug → manifest (server-safe)
+    experiences.tsx         slug → lazy Experience (one chunk per theme)
+    invite-page.tsx         what /i, /o and the preview render: page color, provider, theme
   server/
     db/                     drizzle schema, migrations, client
     auth/                   Better Auth config, allowlist guard
-    invites/                buildInviteView(), token generation, RSVP service
+    invites/                buildInviteView(), loaders, RSVP service, guest Server Actions, Turnstile, .ics
     notify/                 Notifier interface, ntfy and console implementations
     env.ts                  zod-validated env; refuses to boot when invalid
   host-ui/                  host app components and brand tokens
@@ -164,7 +166,7 @@ Notes:
 | `/healthz` | Public | Process up (Zoraxy) |
 | `/api/health` | Public | DB and migrations check (Docker `HEALTHCHECK`, home-lab dashboard) |
 
-Unknown, draft, or disabled tokens all return the same themed-neutral "This invite isn't available" page with a 404 status. Nothing reveals which case it was.
+Unknown, draft, or disabled tokens all render the same neutral "This invite isn't available" page. Nothing reveals which case it was. With Cache Components the static shell (and its `200`) is sent before the token lookup runs, so this is a `200` with `noindex` rather than a `404`; a real `404` would need a database lookup in `proxy.ts`, which isn't worth it for invite links.
 
 ## Key flows
 

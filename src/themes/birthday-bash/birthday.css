@@ -1,0 +1,304 @@
+/* Birthday Bash. Scoped under .bb-root; colors come from the palette knob as --bb-* variables. */
+
+.bb-root {
+  --bb-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --bb-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--bb-bg);
+  color: var(--bb-ink);
+  font-family: var(--bb-body), ui-rounded, system-ui, sans-serif;
+  font-size: 1.0625rem;
+}
+/* Polka-dot party wallpaper, very faint. */
+.bb-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--bb-ink) 9%, transparent) 2px,
+    transparent 2.5px
+  );
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+.bb-display {
+  font-family: var(--bb-display), ui-rounded, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* --- Hero ------------------------------------------------------------------------------- */
+.bb-hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 72px 16px 56px;
+  text-align: center;
+}
+.bb-name {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  line-height: 0.86;
+  color: var(--bb-ink);
+}
+.bb-letter {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  text-shadow: 0.05em 0.06em 0 var(--bb-a);
+}
+.bb-letter:nth-child(3n + 2) {
+  text-shadow: 0.05em 0.06em 0 var(--bb-c);
+}
+.bb-letter:nth-child(3n) {
+  text-shadow: 0.05em 0.06em 0 var(--bb-b);
+}
+.bb-reel {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  vertical-align: bottom;
+}
+.bb-reel-strip {
+  display: flex;
+  flex-direction: column;
+}
+.bb-age {
+  display: inline-flex;
+  padding: 0.08em 0.22em 0.12em;
+  border-radius: 0.28em;
+  background: var(--bb-b);
+  color: var(--bb-on-b);
+  box-shadow: 0 0.06em 0 color-mix(in oklab, var(--bb-b) 60%, #000);
+  rotate: -4deg;
+}
+
+/* Balloons */
+.bb-balloon {
+  position: absolute;
+  width: var(--size, 88px);
+  pointer-events: none;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.18));
+}
+.bb-balloon svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bb-float {
+  animation: bb-float var(--dur, 6s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes bb-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+.bb-pop-line {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 4px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--bb-ink);
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+/* --- Stickers --------------------------------------------------------------------------- */
+.bb-sticker {
+  position: relative;
+  border-radius: 26px;
+  border: 6px solid var(--bb-paper);
+  box-shadow:
+    0 2px 0 1px color-mix(in oklab, var(--bb-paper) 70%, #000),
+    0 18px 30px -14px rgb(0 0 0 / 0.35);
+  padding: 22px 22px 24px;
+  color: var(--bb-sticker-ink);
+  touch-action: manipulation;
+}
+.bb-sticker[data-tone='a'] {
+  background: var(--bb-a);
+  --bb-sticker-ink: var(--bb-on-a);
+}
+.bb-sticker[data-tone='b'] {
+  background: var(--bb-b);
+  --bb-sticker-ink: var(--bb-on-b);
+}
+.bb-sticker[data-tone='c'] {
+  background: var(--bb-c);
+  --bb-sticker-ink: var(--bb-on-c);
+}
+.bb-sticker[data-tone='paper'] {
+  background: var(--bb-paper);
+  --bb-sticker-ink: var(--bb-paper-ink);
+}
+.bb-tag {
+  display: inline-block;
+  padding: 2px 12px 3px;
+  border-radius: 999px;
+  background: var(--bb-sticker-ink);
+  color: var(--bb-tag-text, var(--bb-paper));
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.bb-sticker[data-tone='paper'] .bb-tag {
+  --bb-tag-text: var(--bb-paper);
+}
+.bb-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.bb-description p + p {
+  margin-top: 0.7em;
+}
+
+/* RSVP */
+.bb-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  border-radius: 20px;
+  border: 3px solid var(--bb-paper-ink);
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+  background: var(--bb-paper);
+  color: var(--bb-paper-ink);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 200ms var(--bb-pop),
+    box-shadow 150ms ease;
+  box-shadow: 0 4px 0 var(--bb-paper-ink);
+}
+.bb-choice:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--bb-paper-ink);
+}
+.bb-choice:has(input:checked) {
+  background: var(--bb-choice, var(--bb-a));
+  color: var(--bb-choice-ink, var(--bb-on-a));
+  transform: rotate(-2deg) scale(1.04);
+}
+.bb-choice:has(input:focus-visible) {
+  outline: 3px solid var(--bb-paper-ink);
+  outline-offset: 3px;
+}
+.bb-input {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 16px;
+  border: 3px solid color-mix(in oklab, var(--bb-paper-ink) 30%, transparent);
+  background: var(--bb-paper);
+  color: var(--bb-paper-ink);
+  padding: 10px 14px;
+  font-size: 1.05rem;
+  transition: border-color 150ms ease;
+}
+.bb-input:focus {
+  outline: none;
+  border-color: var(--bb-paper-ink);
+}
+.bb-input[aria-invalid='true'] {
+  border-color: #e0243f;
+}
+.bb-button {
+  min-height: 60px;
+  padding: 0 30px;
+  border-radius: 20px;
+  background: var(--bb-paper-ink);
+  color: var(--bb-paper);
+  font-family: var(--bb-display), sans-serif;
+  font-size: 1.35rem;
+  box-shadow: 0 5px 0 color-mix(in oklab, var(--bb-paper-ink) 55%, #000);
+  transition:
+    transform 160ms var(--bb-ease),
+    box-shadow 160ms var(--bb-ease),
+    opacity 150ms ease;
+}
+.bb-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--bb-paper-ink) 55%, #000);
+}
+.bb-button:disabled {
+  opacity: 0.6;
+}
+.bb-step {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  border: 3px solid var(--bb-paper-ink);
+  font-family: var(--bb-display), sans-serif;
+  font-size: 1.6rem;
+  display: grid;
+  place-items: center;
+  transition: transform 200ms var(--bb-pop);
+}
+.bb-step:active {
+  transform: scale(0.9);
+}
+.bb-step:disabled {
+  opacity: 0.3;
+}
+.bb-error {
+  color: #c8102e;
+  font-weight: 600;
+}
+.bb-root[data-palette='neon'] .bb-error {
+  color: #ff8fa3;
+}
+.bb-root :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.bb-skip {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  z-index: 20;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--bb-paper) 85%, transparent);
+  color: var(--bb-paper-ink);
+}
+.bb-confetti-still {
+  position: absolute;
+  inset: -20px -10px auto;
+  height: 120px;
+  pointer-events: none;
+  opacity: 0;
+  animation: bb-fade 400ms ease forwards;
+}
+@keyframes bb-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-float {
+    animation: none;
+  }
+  .bb-choice,
+  .bb-choice:has(input:checked) {
+    transform: none;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+}

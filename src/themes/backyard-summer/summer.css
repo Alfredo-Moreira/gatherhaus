@@ -1,0 +1,355 @@
+/* Backyard Summer. Scoped under .bs-root. The scene is fixed behind the page; GSAP drives it from
+   the scroll position (see components/scene.tsx). */
+
+.bs-root {
+  --bs-ink: #2a2016;
+  --bs-paper: #fbf3e2;
+  --bs-leaf: #6fae4f;
+  --bs-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--bs-ink);
+  font-family: var(--bs-body), system-ui, sans-serif;
+  font-size: 1.0625rem;
+}
+.bs-display {
+  font-family: var(--bs-display), Georgia, serif;
+  font-weight: 400;
+}
+.bs-hand {
+  font-family: var(--bs-hand), cursive;
+  font-weight: 600;
+}
+
+/* --- Scene ------------------------------------------------------------------------------ */
+.bs-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bs-sky {
+  position: absolute;
+  inset: 0;
+}
+.bs-sky[data-sky='afternoon'] {
+  background: linear-gradient(180deg, #5db8f5 0%, #9fd8ff 55%, #dff3ff 100%);
+}
+.bs-sky[data-sky='golden'] {
+  background: linear-gradient(180deg, #7fb6e8 0%, #ffd38a 60%, #fff0c4 100%);
+  opacity: 0;
+}
+.bs-sky[data-sky='sunset'] {
+  background: linear-gradient(180deg, #6b4a9a 0%, #e8708a 45%, #ffb072 80%, #ffd49a 100%);
+  opacity: 0;
+}
+.bs-sky[data-sky='dusk'] {
+  background: linear-gradient(180deg, #17123a 0%, #33285e 50%, #7a4f86 85%, #c0708a 100%);
+  opacity: 0;
+}
+.bs-sun {
+  position: absolute;
+  left: 70%;
+  top: 12%;
+  width: 22vmin;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #fffbe6 0 45%,
+    #ffe9a3 60%,
+    rgb(255 210 120 / 0) 72%
+  );
+  box-shadow: 0 0 80px 40px rgb(255 226 150 / 0.45);
+}
+.bs-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+}
+.bs-dusk {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(23 18 58 / 0.25), rgb(30 20 60 / 0.85));
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+.bs-bulb {
+  transition:
+    fill 200ms ease,
+    opacity 200ms ease;
+  fill: #5c5348;
+}
+.bs-scene[data-lights] .bs-bulb {
+  fill: #ffe2a0;
+  animation: bs-flicker 600ms steps(1, end) both;
+  animation-delay: var(--d, 0ms);
+}
+.bs-bulb-glow {
+  opacity: 0;
+  transition: opacity 400ms ease;
+  transition-delay: var(--d, 0ms);
+}
+.bs-scene[data-lights] .bs-bulb-glow {
+  opacity: 1;
+}
+.bs-scene[data-bloom] .bs-bulb-glow {
+  animation: bs-bloom 1.8s var(--bs-ease) both;
+}
+/* A yes turns them all on together, not one by one. */
+.bs-scene[data-bloom] .bs-bulb,
+.bs-scene[data-bloom] .bs-bulb-glow {
+  animation-delay: 0ms;
+  transition-delay: 0ms;
+}
+@keyframes bs-flicker {
+  0% {
+    fill: #5c5348;
+  }
+  20% {
+    fill: #ffe2a0;
+  }
+  35% {
+    fill: #8a7a5c;
+  }
+  55% {
+    fill: #ffe2a0;
+  }
+}
+@keyframes bs-bloom {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(2.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.bs-fireflies {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.bs-heart-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f6ff9e;
+  box-shadow: 0 0 10px 4px rgb(246 255 158 / 0.7);
+}
+
+/* --- Page ------------------------------------------------------------------------------- */
+.bs-card {
+  position: relative;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--bs-paper);
+  border-radius: 6px 10px 8px 12px;
+  padding: 30px 22px 26px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 20px 40px -22px rgb(40 20 10 / 0.55),
+    0 4px 10px -6px rgb(40 20 10 / 0.3);
+}
+/* Masking tape holding the card up. */
+.bs-card::before,
+.bs-card::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 78px;
+  height: 24px;
+  background: rgb(255 244 214 / 0.72);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  backdrop-filter: blur(1px);
+}
+.bs-card::before {
+  left: 18px;
+  rotate: -6deg;
+}
+.bs-card::after {
+  right: 18px;
+  rotate: 5deg;
+}
+.bs-scribble path {
+  fill: none;
+  stroke: var(--bs-accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.bs-scribble[data-drawn] path {
+  animation: bs-draw 900ms var(--bs-ease) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes bs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.bs-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--bs-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.bs-description p + p {
+  margin-top: 0.7em;
+}
+.bs-hero-text {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+/* RSVP */
+.bs-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 6px;
+  cursor: pointer;
+  font-family: var(--bs-hand), cursive;
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: 1;
+  text-align: center;
+  transition: transform 160ms var(--bs-ease);
+}
+.bs-choice:active {
+  transform: scale(0.96);
+}
+.bs-choice svg {
+  position: absolute;
+  inset: -2px -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 4px);
+  overflow: visible;
+}
+.bs-choice svg path {
+  fill: none;
+  stroke: var(--bs-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 450ms var(--bs-ease);
+}
+.bs-choice:has(input:checked) svg path {
+  stroke-dashoffset: 0;
+}
+.bs-choice:has(input:focus-visible) {
+  outline: 2px dashed var(--bs-ink);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.bs-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.65);
+  border: 2px solid rgb(42 32 22 / 0.18);
+  color: var(--bs-ink);
+  transition: border-color 150ms ease;
+}
+.bs-input:focus {
+  outline: none;
+  border-color: var(--bs-ink);
+}
+.bs-input[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.bs-button {
+  min-height: 54px;
+  padding: 0 28px;
+  border-radius: 14px 18px 14px 16px;
+  background: var(--bs-accent);
+  color: var(--bs-on-accent);
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--bs-accent) 60%, #2a2016);
+  transition:
+    transform 160ms var(--bs-ease),
+    box-shadow 160ms var(--bs-ease),
+    opacity 150ms ease;
+}
+.bs-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--bs-accent) 60%, #2a2016);
+}
+.bs-button:disabled {
+  opacity: 0.6;
+}
+.bs-step {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--bs-ink);
+  font-size: 1.4rem;
+  display: grid;
+  place-items: center;
+  transition: transform 160ms var(--bs-ease);
+}
+.bs-step:active {
+  transform: scale(0.92);
+}
+.bs-step:disabled {
+  opacity: 0.3;
+}
+.bs-error {
+  color: #b3261e;
+  font-weight: 600;
+}
+.bs-root :focus-visible {
+  outline: 2px dashed var(--bs-ink);
+  outline-offset: 3px;
+}
+.bs-rise {
+  animation: bs-rise 900ms var(--bs-ease) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes bs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.bs-cue {
+  animation: bs-bob 2.4s ease-in-out infinite;
+}
+@keyframes bs-bob {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-rise,
+  .bs-cue,
+  .bs-scene[data-lights] .bs-bulb,
+  .bs-scene[data-bloom] .bs-bulb-glow {
+    animation: none;
+  }
+  .bs-scribble path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .bs-choice svg path {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 # Theme system
 
-**Status:** Proposed (2026-12-04). Decision: [ADR-0004](../architecture/decisions/0004-code-themes-own-the-experience.md).
+**Status:** Accepted, runtime built (2026-12-05). The contract test suite is still to come (see [Testing](#testing)). Decision: [ADR-0004](../architecture/decisions/0004-code-themes-own-the-experience.md).
 
 A **theme** is a code package that renders the whole guest experience for an event. It decides structure, pacing, typography, motion, imagery and sound. The platform guarantees the basics (data, privacy, RSVP writes, accessibility checks) through **invite-kit** and the **contract tests**. Everything else belongs to the theme.
 
@@ -30,12 +30,13 @@ src/themes/<slug>/
   README.md           brief, signature moment, knobs, provenance summary, changelog
 ```
 
-`src/themes/_template/` is the scaffold `/new-theme` copies. `src/themes/_fixtures/` holds a sample `InviteView` for each [required state](#required-states).
+`src/themes/_template/` is the scaffold `/new-theme` copies: the smallest complete theme, every state and no styling. `src/themes/_fixtures/` builds a sample `InviteView` for each [required state](#required-states), using the theme's own `sample` content.
 
 ## Manifest
 
 ```ts
 // src/themes/holiday-glow/manifest.ts
+// Import from '@/invite-kit/theme', not the '@/invite-kit' barrel: server code reads manifests.
 import { defineTheme, knob } from '@/invite-kit/theme'
 
 export default defineTheme({
@@ -52,10 +53,16 @@ export default defineTheme({
     intro: knob.toggle({ label: 'Play opening animation', default: true }),
     tagline: knob.text({ label: 'Tagline', max: 60, default: 'Come in from the cold' }),
   },
-  audio: { src: './assets/audio/loop.mp3', title: 'Fireside Waltz', loop: true },
+  audio: { src: './assets/audio/loop.mp3', title: 'Fireside Waltz' },   // or null
   coverPhoto: 'optional',      // 'required' | 'optional' | 'unused'
+  // Sample content for previews and fixtures, so a birthday theme previews with a birthday.
+  sample: { title: 'Holiday Glow Dinner', hostLine: 'Hosted by Ana & Miguel', description: '…', knobs: {} },
+  // Optional: the page color behind the theme when a knob changes it (overscroll). Defaults to palette.bg.
+  pageColor: (knobs) => '#0a1328',
 })
 ```
+
+`palette.accent` is also the color the host app lights the event's window with ([brand](../design/brand.md)).
 
 - `knob.*` helpers wrap zod schemas and carry UI metadata. The host's event form is **generated** from `knobs`, and saved `theme_knobs` are validated with the same schema.
 - Knob types: `color`, `toggle`, `choice`, `text` (with `max`), `number` (with `min`/`max`), `image` (an uploaded media id). New knob types are added to invite-kit, never invented inside one theme.
@@ -65,7 +72,9 @@ export default defineTheme({
 
 ```ts
 type InviteView = {
-  mode: 'personal' | 'open' | 'preview'
+  mode: 'personal' | 'open'        // open = the event's shared link: city only, name field, bot check
+  isPreview: boolean               // fixtures in /themes/[slug]/preview: RSVPs are simulated
+  key: string                      // opaque and stable per event: keys per-device memory (intro seen)
   event: {
     title: string; hostLine: string; descriptionHtml: string   // sanitized
     startsAt: string; endsAt: string | null; timezone: string   // ISO + IANA
@@ -82,6 +91,8 @@ type InviteView = {
   rsvp: { status: 'yes' | 'no' | 'maybe'; partySize: number; dietary: string; note: string } | null
   rsvpOpen: boolean                // false after the deadline, when cancelled or over
   addressVisible: boolean
+  openLink: { maxPartySize: number; turnstileSiteKey: string | null } | null   // open links only
+  justJoined: boolean              // arrived from an open-link RSVP: show "save this link"
   guestList: { publicName: string; partySize: number }[] | null  // null when disabled
   calendar: { icsUrl: string | null; googleUrl: string }
 }
@@ -96,20 +107,22 @@ Themes build on these primitives. They're headless (logic and state, no visuals)
 | API | Purpose |
 | --- | --- |
 | `useInvite()` | Returns the `InviteView` |
-| `useRsvp()` | `{ state, submit(input), isSubmitting, error, canEdit }`. Optimistic, validated with the shared zod schema, handles both personal and open-link actions (incl. the Turnstile token) |
-| `<RsvpForm>` | Headless render-prop form: field bindings, validation messages, party size bounds. The theme renders every pixel |
-| `<TurnstileSlot>` | Where the Turnstile widget goes on open links. The theme places and styles the container |
-| `useCountdown(target)` | `{ days, hours, minutes, seconds, isPast }`. Ticks once per second, pauses when the tab is hidden |
-| `useEventTime()` | Formatted date/time strings in the event's timezone ("Saturday, December 20 · 7:00 PM") |
-| `<AddToCalendar>` | Headless: `.ics` + Google links and an `open()` helper |
-| `<MapLink>` | Headless: the map URL, or `null` when the address is hidden |
+| `useKnobs<typeof manifest.knobs>()` | The event's knob values, typed by the manifest |
+| `useRsvp()` | `{ rsvp, showForm, canEdit, rsvpOpen, editing, startEditing, cancelEditing, isSubmitting, error, savedCount }`. Works for personal links, open links (incl. the Turnstile token) and previews (simulated) |
+| `useRsvpSaved(handler)` | Calls `handler(answer)` each time the guest saves. **Celebrations hang off this**, not off effects watching state |
+| `<RsvpForm>` | Headless render-prop form: `status`/`setStatus`, `partySize` with `min`/`max`, `dietary`/`note`/`name` fields (`inputProps` to spread, `error`, `errorId`), `formError`, `isEditing`, `cancel`. The theme renders every pixel |
+| `<TurnstileSlot>` | Where the Turnstile widget goes on open links. Renders nothing on personal links and a placeholder in previews |
+| `useCountdown(target)` | `{ days, hours, minutes, seconds, isPast }`, or null before mount (the server's clock isn't the guest's). Ticks once per second, pauses when the tab is hidden |
+| `useEventTime()` | Formatted strings in the event's timezone: `dateLine` ("Saturday, December 20"), `time` ("7 PM"), `timeRange` ("7 – 11 PM"), `short`, `full`, `deadline`, … |
+| `useCalendar()` | `{ icsUrl, googleUrl }`. `icsUrl` is null on open links and previews |
+| `useMapLink()` | The map URL, or `null` when the address is hidden |
 | `useGuestList()` | Who's coming, or `null` |
-| `useThemeAudio(src)` | `{ playing, toggle }`. Off by default, fades in and out, pauses when the tab is hidden. The preference is remembered per event |
-| `<AudioToggle>` | Minimal accessible button with no styling. Themes usually build their own around `useThemeAudio` |
-| `useReducedMotion()` | `true` when the user prefers reduced motion or the host disabled the intro knob |
-| `useIntro()` | `{ shouldPlay, skip, markSeen }`. A full intro on the first visit and a short one on return visits. `skip()` jumps straight to the content |
-| `useOpenBeacon()` | Already called by the page shell. Themes never touch it |
-| `fx/*` | Shared effects: `Confetti`, `Particles` (snow, sparks, petals), `SplitText`, `Shimmer`, `ParallaxLayer`, `Envelope`, … The library grows as themes are built |
+| `useReducedMotion()` | The guest's reduce-motion setting (false on the server; pair motion with `motion-reduce:` CSS) |
+| `useIntro(knobs.intro)` | `{ plan, done, finish }`. `plan` is `pending` (before hydration), `full` (first visit), `short` (return visit), or `none` (reduced motion or the knob is off). Call `finish()` when the intro ends or is skipped |
+| `useHydrated()` | False on the server and during hydration |
+| `useThemeAudio(src)` / `<AudioToggle>` | Not built yet: arrives with the first theme that has music |
+| `useOpenBeacon()` | Built into the provider: records the open after hydration. Themes never touch it |
+| `fx/*` | Shared effects: `Particles` (snow, fireflies, gold dust, embers; `burst` stirs them), `Confetti` (corners, top or middle; fired by `fireKey`), `useCanvasLoop`. The index in `src/invite-kit/fx/index.ts` lists who uses what |
 
 ## Required states
 
@@ -190,7 +203,9 @@ The theme README has a short human-readable summary. More detail in [ADR-0008](.
 
 ## Registry and lifecycle
 
-`src/themes/registry.ts` maps slug → manifest + `lazy(() => import('./<slug>/Experience'))`. A unit test checks that every theme folder is registered and every registered theme has a folder, a valid manifest and fixtures that pass.
+`src/themes/registry.ts` maps slug → manifest. It is server-safe (knob validation, the host app's window colors). `src/themes/experiences.tsx` maps slug → `lazy(() => import('./<slug>/Experience'))`, so each theme is its own chunk. `registry.test.ts` checks that every theme folder is in both, under its own slug, that knob defaults and sample knobs pass their schemas, and that every fixture builds with the address only where it belongs.
+
+Every theme's fonts are reachable from the invite route, so theme fonts are declared with `preload: false`; otherwise each guest would download every theme's fonts.
 
 | Status | Visible to host | Usable on published events |
 | --- | --- | --- |
@@ -204,12 +219,16 @@ The theme README has a short human-readable summary. More detail in [ADR-0008](.
 
 `/themes/[slug]/preview?state=<fixture>&knobs=<base64 json>` renders a theme against fixtures with no database. Hosts need to be signed in. It's open in development and reachable over the LAN from the dev server, so the host can look at it on her phone.
 
+- A bar at the bottom switches theme, state and choice/toggle knobs (full page loads, so intros replay). `chrome=0` hides it.
+- `/dev` links every theme × state.
 - The **gallery** (`/host/themes`) shows each stable theme in an iframe.
 - The **event editor** shows the event's real content in its chosen theme.
 
 ## Testing
 
-`pnpm test:themes [--theme <slug>]` runs the **contract suite** (Playwright + axe-core) for every theme × every fixture at mobile and desktop sizes, with reduced motion on and off:
+**Not built yet.** Until it is, `registry.test.ts` covers the registry and fixtures, and `make theme-shots theme=<slug> [motion=1]` captures every state (console errors fail it) for review.
+
+`pnpm test:themes [--theme <slug>]` will run the **contract suite** (Playwright + axe-core) for every theme × every fixture at mobile and desktop sizes, with reduced motion on and off:
 
 1. The page renders with no console errors and no failed requests.
 2. Required text is present: the title, `useEventTime()` output, and the city. The address appears only where `addressVisible`.

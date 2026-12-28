@@ -1,6 +1,8 @@
 # Starter themes
 
-**Status:** Briefs (2026-12-04). Each brief is the input to a `/new-theme` run. The skill's grill step can refine it, but it shouldn't need to start from scratch.
+**Status:** Code-only drafts built (2026-12-05), waiting for the host's review. Each brief is the input to a `/new-theme` run. The skill's grill step can refine it, but it shouldn't need to start from scratch.
+
+The drafts were built by hand to the [skill blueprint](new-theme-skill.md) so the hosts could react to real pages before the skill exists. They are procedural only (CSS, SVG, canvas, WebGL): **no AI art or music yet**, so nothing has been spent. Each theme's `README.md` lists where the draft differs from its brief. See them at `/dev` → Theme previews.
 
 Suggested build order:
 1. **Elegant Soirée:** the most versatile and exercises the full contract without WebGL.
